@@ -67,8 +67,11 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
-  let t;
+  let t, lastWidth = innerWidth;
   window.addEventListener('resize', () => {
+    // On touch screens a height-only change is the address bar or keyboard sliding: not a new layout.
+    if (innerWidth === lastWidth && matchMedia('(hover: none)').matches) return;
+    lastWidth = innerWidth;
     clearTimeout(t);
     t = setTimeout(() => ScrollTrigger.refresh(), 200);
   });

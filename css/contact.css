@@ -1,5 +1,5 @@
 /* ---- Ink transition (black → bone) ---- */
-.ink { height: 100vh; height: 100svh; background: #0d0d13; overflow: hidden; display: grid; place-items: center; }
+.ink { height: 100vh; background: #0d0d13; overflow: hidden; display: grid; place-items: center; }
 .ink-word { font-size: clamp(56px, 10vw, 160px); color: rgba(237,237,243,.16); text-align: center; padding: 0 var(--gutter); }
 .ink-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .is-reduced .ink { height: 30vh; }

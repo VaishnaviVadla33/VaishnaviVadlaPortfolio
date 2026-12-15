@@ -1,5 +1,5 @@
-.hero { height: 100vh; height: 100svh; overflow: hidden; color: #fff; }
-.hero-media { position: absolute; inset: 0; overflow: hidden; background: var(--canvas); }
+.hero { height: 100vh; height: 100svh; clip-path: inset(0 0 calc(-1 * var(--bar)) 0); color: #fff; } /* the photo runs on under a phone's address bar */
+.hero-media { position: absolute; inset: 0 0 calc(-1 * var(--bar)); overflow: hidden; background: var(--canvas); }
 /* .hero-zoom holds the photo, its dark twin and the lamp hotspot, so the scroll zoom moves them together. */
 .hero-zoom { position: absolute; inset: 0; transform-origin: 49% 56%; /* centre of the laptop screen */ will-change: transform; }
 .hero-img { width: 100%; height: 100%; object-fit: cover; }
@@ -42,7 +42,7 @@
 .hero.lights-off .lamp-hit::before { border-color: rgba(237,237,243,.5); }
 
 .hero-shade {
-  position: absolute; inset: 0; pointer-events: none;
+  position: absolute; inset: 0 0 calc(-1 * var(--bar)); pointer-events: none;
   background: linear-gradient(180deg, rgba(23,23,33,.5) 0%, rgba(23,23,33,0) 25%, rgba(23,23,33,0) 50%, rgba(23,23,33,.88) 100%);
 }
 .hero-content {
@@ -90,7 +90,7 @@
 
 /* Mist: canvas-coloured fog that rises over the photo while the hero is pinned. */
 .hero-mist {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 250%;
+  position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--bar)); height: 250%;
   background: linear-gradient(180deg, rgba(23,23,33,0) 0%, rgba(23,23,33,.75) 15%, var(--canvas) 30%, var(--canvas) 100%);
   transform: translateY(100%);
   pointer-events: none;

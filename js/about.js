@@ -43,7 +43,7 @@ PF.ready(() => {
     const PACE = 0.28, HURRY = 0.14; // seconds between words: normal / while the visitor is scrolling
     const INK = 1.05, HOLD = 1.6;    // screens of scroll: the ink, and the whole pinned stretch
     const wrap = document.querySelector('.statement-wrap');
-    let shown = 0, started = false, holding = false, pushed = 0;
+    let shown = 0, started = false, holding = false, pushed = 0, pin;
 
     function showWord(i, instant) {
       const w = words[i], u = w.closest('u');
@@ -52,14 +52,20 @@ PF.ready(() => {
         gsap.to(u, { '--line': 1, duration: instant ? 0 : 1.1, delay: instant ? 0 : 0.35, ease: 'power2.out' });
       }
     }
+    // A finger flick can glide on a little after the stop: bring it back (unseen, as the screen is pinned).
+    function settle() {
+      if (holding && Math.abs(scrollY - pin.start) > 2) PF.lenis.scrollTo(pin.start + 1, { immediate: true, force: true });
+    }
     function release() {
       if (!holding) return;
+      settle();
       holding = false;
       // an open menu or map keeps the page still itself, and lets go when it closes
       if (!document.querySelector('.menu-overlay.is-open, .metro.is-open')) PF.lenis.start();
     }
     function finish() { while (shown < words.length) showWord(shown++, true); release(); }
     function step() {
+      settle();
       if (shown >= words.length) { gsap.delayedCall(0.35, release); return; }
       const box = wrap.getBoundingClientRect();
       if (box.bottom < innerHeight * 0.3) { finish(); return; } // jumped past
@@ -70,7 +76,7 @@ PF.ready(() => {
     const begin = () => { if (!started) { started = true; step(); } };
     if (PF.lenis) PF.lenis.on('virtual-scroll', () => { pushed = performance.now(); });
 
-    ScrollTrigger.create({
+    pin = ScrollTrigger.create({
       trigger: wrap, start: 'top top', end: () => '+=' + innerHeight * HOLD, pin: true,
       onEnter: (self) => {
         begin();
@@ -88,10 +94,11 @@ PF.ready(() => {
     const ink = gsap.timeline({
       scrollTrigger: {
         trigger: wrap, start: 'top top', end: () => '+=' + innerHeight * INK, scrub: 0.6,
-        onUpdate: (self) => { if (self.progress > 0.12 && shown < words.length) finish(); }, // got past the wait (scrollbar, keyboard)
+        onUpdate: (self) => { if (!holding && self.progress > 0.12 && shown < words.length) finish(); }, // got past the wait (scrollbar, keyboard)
       },
       defaults: { ease: 'none', duration: 1 },
       onUpdate: () => {
+        if (holding) return; // no ink until the last word is in
         limePath.setAttribute('d', PF.inkPath(lime));
         darkPath.setAttribute('d', PF.inkPath(dark));
         swoosh(ink.progress());

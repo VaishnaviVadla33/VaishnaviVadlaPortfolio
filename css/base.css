@@ -24,6 +24,12 @@
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
 
+/* --bar: the part of a phone screen the address bar covers until it hides (0 on computers).
+   100svh is the screen with the bar showing, 100vh with it hidden. Backgrounds that must reach the
+   real bottom edge use 100vh or add --bar; text stays inside 100svh so the bar never covers it. */
+:root { --bar: 0px; }
+@supports (height: 1svh) { :root { --bar: calc(100vh - 100svh); } }
+
 /* ============ Reset ============ */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

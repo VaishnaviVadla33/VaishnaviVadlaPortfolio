@@ -7,7 +7,7 @@
 }
 .about-grid { padding-top: clamp(48px, 10vh, 120px); }
 /* Ink that wipes the statement away: a lime wave with a page-coloured one right behind it (about.js) */
-.statement-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; pointer-events: none; }
+.statement-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; pointer-events: none; }
 .si-lime { fill: var(--lime); }
 .si-dark { fill: var(--canvas); }
 .is-reduced .statement-ink { display: none; }
