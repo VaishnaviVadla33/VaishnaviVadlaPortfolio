@@ -108,6 +108,7 @@ PF.ready(() => {
     };
     if (PF.reduced) { arrive(); return; }
 
+    PF.sfx('doorsOpen');
     tl && tl.kill();
     const axis = narrow() ? 'scaleY' : 'scaleX';
     tl = gsap.timeline({ onComplete: arrive })
@@ -141,6 +142,7 @@ PF.ready(() => {
         done();
       };
       if (PF.reduced) { finish(); return; }
+      PF.sfx('doorsShut');
       tl && tl.kill();
       tl = gsap.timeline({ onComplete: finish })
         .set(doors, { visibility: 'visible', autoAlpha: 1 })

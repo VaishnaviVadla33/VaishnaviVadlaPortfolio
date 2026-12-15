@@ -32,6 +32,7 @@ PF.ready(() => {
   let isOpen = false;
   function openMenu() {
     isOpen = true;
+    PF.sfx('slide');
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
     overlay.inert = false;
@@ -41,6 +42,7 @@ PF.ready(() => {
   }
   function closeMenu() {
     isOpen = false;
+    PF.sfx('slide');
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.inert = true;

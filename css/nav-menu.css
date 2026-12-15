@@ -17,6 +17,24 @@
 .nav-status { display: inline-flex; align-items: center; gap: 8px; opacity: .8; }
 .nav-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 0 rgba(160, 232, 6, .6); animation: pulse 2s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(160, 232, 6, 0); } 100% { box-shadow: 0 0 0 0 rgba(160, 232, 6, 0); } }
+/* Sound on/off: little level bars that dance while sound is on (js/sound.js) */
+.sound-btn { position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 10px 2px; opacity: .8; transition: opacity .3s; }
+.sound-btn:hover, .sound-btn.is-on { opacity: 1; }
+.sound-btn[hidden] { display: none; }
+.sound-btn::after { content: ""; position: absolute; inset: -4px -10px; } /* comfortable tap area */
+.sound-bars { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+.sound-bars i { width: 2px; height: 100%; background: currentColor; transform: scaleY(.45); }
+.sound-bars i:nth-child(2) { transform: scaleY(.9); }
+.sound-bars i:nth-child(3) { transform: scaleY(.65); }
+.sound-btn:not(.is-on) .sound-bars::after { /* crossed out while silent */
+  content: ""; position: absolute; left: -3px; right: -3px; top: calc(50% - 1px); height: 2px; background: currentColor; transform: rotate(-45deg);
+}
+.sound-btn.is-on .sound-bars i { animation: soundBar 1s ease-in-out infinite alternate; }
+.sound-btn.is-on .sound-bars i:nth-child(2) { animation-duration: .7s; }
+.sound-btn.is-on .sound-bars i:nth-child(3) { animation-duration: 1.2s; }
+.sound-btn.is-on .sound-bars i:nth-child(4) { animation-duration: .85s; }
+@keyframes soundBar { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.is-reduced .sound-btn.is-on .sound-bars i { animation: none; transform: scaleY(.7); }
 .menu-open-btn { backdrop-filter: blur(6px); }
 .nav--light .menu-open-btn:hover { background: var(--ink); color: var(--bone); }
 

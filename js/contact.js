@@ -29,7 +29,7 @@ PF.ready(() => {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (form.botcheck.checked) return; // spam bot filled the hidden box
-    if (!validate()) { setStatus('Please fill in your name, a valid email and a message.', 'err'); return; }
+    if (!validate()) { PF.sfx('deny'); setStatus('Please fill in your name, a valid email and a message.', 'err'); return; }
 
     if (location.protocol === 'file:') { // FormSubmit refuses pages opened as a file
       setStatus('Sending only works on the live site or http://localhost, not when the file is opened directly.', 'err');
@@ -53,9 +53,11 @@ PF.ready(() => {
       const json = await res.json();
       if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || 'Failed'); // success comes back as text
       form.reset();
+      PF.sfx('sent');
       setStatus("Thanks! Your message is on its way — I'll reply soon.", 'ok');
     } catch (err) {
       console.warn('Contact form:', err.message);
+      PF.sfx('deny');
       setStatus("Couldn't send right now. Please try again, or message me on LinkedIn.", 'err');
     } finally {
       btn.disabled = false;

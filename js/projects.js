@@ -20,6 +20,7 @@ PF.ready(() => {
     let active = -1;
     const setActive = (n) => {
       if (n === active) return;
+      if (active !== -1) PF.sfx('cube');
       active = n;
       current.textContent = String(n + 1).padStart(2, '0');
       items.forEach((li, i) => li.classList.toggle('is-active', i === n));
@@ -56,10 +57,15 @@ PF.ready(() => {
       rotationY: 0, scale: 1, ease: 'none',
       scrollTrigger: { trigger: '.cube-stage', start: 'top bottom', end: 'center 54%', scrub: 0.6 },
     });
+    let face = 0;
     gsap.to('.cube', {
       rotationX: 90 * steps,
       ease: 'none',
       scrollTrigger: {
+        onUpdate: (self) => {
+          const n = Math.round(self.progress * steps);
+          if (n !== face) { face = n; PF.sfx('cube'); }
+        },
         trigger: '.cube-stage',
         pin: '.cube-stage',
         start: 'center 54%',

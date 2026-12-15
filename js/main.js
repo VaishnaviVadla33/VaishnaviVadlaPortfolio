@@ -1,5 +1,5 @@
 /* Scroll engine: Lenis smooth scroll + GSAP ScrollTrigger.
-   Exposes window.PF = { lenis, reduced, mobile(), ready(fn), scrollTo(selector) }.
+   Exposes window.PF = { lenis, reduced, mobile(), ready(fn), scrollTo(selector), sfx(name) }.
    Section scripts register their animations with PF.ready(fn); they run in page order
    on DOMContentLoaded so pinned sections are created top to bottom. */
 (function () {
@@ -18,6 +18,7 @@
   }
 
   const queue = [];
+  let jumpTimer;
 
   // A pinned section is wrapped in a .pin-spacer that sits in normal flow; measure that.
   function targetTop(el) {
@@ -30,11 +31,18 @@
     reduced,
     mobile: () => window.innerWidth < 768,
     ready(fn) { queue.push(fn); },
+    sfx() {}, // sound effects: replaced by js/sound.js
     scrollTo(selector) {
       const el = document.querySelector(selector);
       if (!el) return;
       const y = targetTop(el);
-      if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+      if (lenis) {
+        PF.jumping = true; // on the way somewhere: sections passed on the way don't stop us
+        clearTimeout(jumpTimer);
+        jumpTimer = setTimeout(() => { PF.jumping = false; }, 1500);
+        lenis.start();
+        lenis.scrollTo(y, { duration: 1.4 });
+      }
       else window.scrollTo(0, y);
     },
   };

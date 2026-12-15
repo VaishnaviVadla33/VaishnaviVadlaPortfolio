@@ -131,7 +131,11 @@ PF.ready(() => {
       const proxy = { n: 0 };
       tl.to(proxy, {
         n: text.length, duration: cls ? 0.25 : Math.max(0.2, text.length * 0.05), ease: 'none',
-        onUpdate: () => { span.textContent = text.slice(0, Math.round(proxy.n)); },
+        onUpdate: () => {
+          const typed = text.slice(0, Math.round(proxy.n));
+          if (typed !== span.textContent && !cls) PF.sfx('key'); // commands are typed, replies just print
+          span.textContent = typed;
+        },
       });
       tl.to({}, { duration: cls ? 0.1 : 0.35 });
     });
@@ -182,8 +186,15 @@ PF.ready(() => {
   if (PF.reduced) return;
   gsap.set('.hero-mist', { y: 0, yPercent: 100 }); // replace the CSS translate so GSAP owns it
 
+  let zoomed = false;
   gsap.timeline({
-    scrollTrigger: { trigger: '#home', start: 'top top', end: '+=100%', pin: true, scrub: 0.6 },
+    scrollTrigger: {
+      trigger: '#home', start: 'top top', end: '+=100%', pin: true, scrub: 0.6,
+      onUpdate: ({ progress, direction }) => { // one whoosh going in, another coming back out
+        if (!zoomed && direction > 0 && progress > 0.05) { zoomed = true; if (progress < 0.7) PF.sfx('zoomIn'); }
+        else if (zoomed && direction < 0 && progress < 0.8) { zoomed = false; if (progress > 0.15) PF.sfx('zoomOut'); }
+      },
+    },
     defaults: { ease: 'none' },
   })
     .to(zoom, { scale: 2.6, ease: 'power1.in' }, 0)

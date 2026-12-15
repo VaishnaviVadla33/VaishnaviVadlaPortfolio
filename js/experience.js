@@ -14,7 +14,11 @@ PF.ready(() => {
     const o = { v: 0 };
     gsap.to(o, {
       v: Number(m[1]), duration: 1.4, ease: 'power2.out',
-      onUpdate: () => { el.textContent = Math.round(o.v) + m[2]; },
+      onUpdate: () => {
+        const text = Math.round(o.v) + m[2];
+        if (text !== el.textContent) { el.textContent = text; PF.sfx('count'); }
+      },
+      onComplete: () => PF.sfx('counted'),
       scrollTrigger: { trigger: el, start: 'top 85%', once: true },
     });
   });

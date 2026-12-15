@@ -144,7 +144,7 @@
 @media (hover: none) { .hud { display: none; } }
 
 @media (max-width: 767px) {
-  .hero-name { font-size: clamp(40px, 12vw, 72px); white-space: normal; }
+  .hero-name { font-size: clamp(30px, 11.6vw, 72px); } /* always fits one line, down to 320px */
   .lamp-hit { display: none; }
   .hero-content { bottom: 104px; } /* leaves room for the scroll cue */
   .hero-scroll-line { height: 32px; }

@@ -17,6 +17,7 @@ PF.ready(() => {
     list.classList.add('is-pointing');
     if (btn === active) return;
     active = btn;
+    PF.sfx('detent');
     skills.forEach((s) => { s.classList.toggle('is-active', s === btn); s.setAttribute('aria-pressed', String(s === btn)); });
 
     const icon = document.createElement('i');

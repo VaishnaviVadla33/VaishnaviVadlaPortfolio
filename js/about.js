@@ -33,26 +33,73 @@ PF.ready(() => {
 
   // Portrait flip: hover is CSS (about.css); a tap toggles it on touch screens.
   const photo = document.querySelector('.about-photo');
-  photo.addEventListener('click', () => { if (matchMedia('(hover: none)').matches) photo.classList.toggle('is-flipped'); });
+  photo.addEventListener('click', () => { if (matchMedia('(hover: none)').matches) { photo.classList.toggle('is-flipped'); PF.sfx('flip'); } });
+  photo.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') PF.sfx('flip'); });
+  photo.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') PF.sfx('flip'); });
 
   if (!PF.reduced) {
-    // The statement holds still (pinned) while words light up one by one, so each word gets
-    // its own bit of scroll. Reveal starts as the block arrives and ends when the pin releases.
-    const HOLD = 1.6; // screens of scroll the statement stays pinned
-    ScrollTrigger.create({ trigger: '.statement-wrap', start: 'top top', end: () => '+=' + innerHeight * HOLD, pin: true });
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '.statement-wrap', start: 'top 55%',
-        end: () => '+=' + innerHeight * (0.55 + HOLD * 0.9), // last word lands just before the pin lets go
-        scrub: 0.6,
+    // On arrival the words come in one by one by themselves. The page waits on this screen until the
+    // last one lands (scrolling meanwhile only hurries them), then ink wipes to the next part.
+    const PACE = 0.28, HURRY = 0.14; // seconds between words: normal / while the visitor is scrolling
+    const INK = 1.05, HOLD = 1.6;    // screens of scroll: the ink, and the whole pinned stretch
+    const wrap = document.querySelector('.statement-wrap');
+    let shown = 0, started = false, holding = false, pushed = 0;
+
+    function showWord(i, instant) {
+      const w = words[i], u = w.closest('u');
+      gsap.to(w, { opacity: 1, y: 0, duration: instant ? 0 : 0.8, ease: 'power3.out' });
+      if (u && u.querySelector('.w:last-child') === w) {
+        gsap.to(u, { '--line': 1, duration: instant ? 0 : 1.1, delay: instant ? 0 : 0.35, ease: 'power2.out' });
+      }
+    }
+    function release() {
+      if (!holding) return;
+      holding = false;
+      // an open menu or map keeps the page still itself, and lets go when it closes
+      if (!document.querySelector('.menu-overlay.is-open, .metro.is-open')) PF.lenis.start();
+    }
+    function finish() { while (shown < words.length) showWord(shown++, true); release(); }
+    function step() {
+      if (shown >= words.length) { gsap.delayedCall(0.35, release); return; }
+      const box = wrap.getBoundingClientRect();
+      if (box.bottom < innerHeight * 0.3) { finish(); return; } // jumped past
+      showWord(shown++);
+      PF.sfx('word');
+      gsap.delayedCall(performance.now() - pushed < 400 ? HURRY : PACE, step);
+    }
+    const begin = () => { if (!started) { started = true; step(); } };
+    if (PF.lenis) PF.lenis.on('virtual-scroll', () => { pushed = performance.now(); });
+
+    ScrollTrigger.create({
+      trigger: wrap, start: 'top top', end: () => '+=' + innerHeight * HOLD, pin: true,
+      onEnter: (self) => {
+        begin();
+        if (shown >= words.length || PF.jumping || !PF.lenis || self.progress > 0.3) return;
+        holding = true;
+        PF.lenis.scrollTo(self.start + 1, { immediate: true, force: true });
+        PF.lenis.stop();
       },
     });
-    words.forEach((w, i) => {
-      tl.to(w, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, i);
-      const u = w.closest('u');
-      if (u && u.querySelector('.w:last-child') === w) {
-        tl.fromTo(u, { '--line': 0 }, { '--line': 1, duration: 1.4, ease: 'power2.out' }, i + 0.4);
-      }
+    ScrollTrigger.create({ trigger: wrap, start: 'top 45%', onEnter: begin });
+
+    const limePath = wrap.querySelector('.si-lime'), darkPath = wrap.querySelector('.si-dark');
+    const lime = PF.inkFrames[0].slice(), dark = lime.slice();
+    const swoosh = PF.inkSound();
+    const ink = gsap.timeline({
+      scrollTrigger: {
+        trigger: wrap, start: 'top top', end: () => '+=' + innerHeight * INK, scrub: 0.6,
+        onUpdate: (self) => { if (self.progress > 0.12 && shown < words.length) finish(); }, // got past the wait (scrollbar, keyboard)
+      },
+      defaults: { ease: 'none', duration: 1 },
+      onUpdate: () => {
+        limePath.setAttribute('d', PF.inkPath(lime));
+        darkPath.setAttribute('d', PF.inkPath(dark));
+        swoosh(ink.progress());
+      },
+    });
+    PF.inkFrames.slice(1).forEach((f, i) => {
+      ink.to(lime, { endArray: f }, i);
+      ink.to(dark, { endArray: [...f].reverse() }, i + 0.7); // mirrored, so the two waves cross
     });
 
     // Photo wipes up (info_page reveal), text slides in.

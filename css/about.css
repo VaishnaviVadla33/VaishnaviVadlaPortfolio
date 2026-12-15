@@ -1,11 +1,18 @@
 .about { padding-top: 6vh; }
 
-/* ---- Statement (Altshift-style: centred caps, words appear one by one with scroll) ---- */
-.statement-wrap { /* a full screen of its own, so About only arrives after the last word lands */
+/* ---- Statement (Altshift-style: centred caps, words come in one by one on arrival) ---- */
+.statement-wrap { position: relative; /* a full screen of its own, so About only arrives after the last word lands */
   min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; padding: 12vh var(--gutter);
 }
 .about-grid { padding-top: clamp(48px, 10vh, 120px); }
+/* Ink that wipes the statement away: a lime wave with a page-coloured one right behind it (about.js) */
+.statement-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; pointer-events: none; }
+.si-lime { fill: var(--lime); }
+.si-dark { fill: var(--canvas); }
+.is-reduced .statement-ink { display: none; }
+/* About rises in while the ink finishes, so there is no empty screen between them */
+html:not(.is-reduced) .about-grid { position: relative; z-index: 1; margin-top: -85vh; margin-top: -85svh; }
 .kicker { color: var(--ash); margin-bottom: 32px; }
 .statement {
   font-family: var(--f-shout); text-transform: uppercase; font-weight: 400;
@@ -90,7 +97,6 @@
 .clock-time { margin-left: 14px; color: var(--lime); }
 
 @media (max-width: 1024px) and (orientation: portrait) {
-  .statement-wrap { min-height: 68vh; min-height: 68svh; padding: 9vh var(--gutter) 4vh; }
   .about-grid { padding-top: 32px; }
 }
 @media (max-width: 767px) {
