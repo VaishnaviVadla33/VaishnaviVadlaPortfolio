@@ -1,0 +1,88 @@
+.certs { padding: var(--section-pad) 0 calc(var(--section-pad) + clamp(48px, 9vh, 110px)); } /* extra room before Achievements */
+
+/* Credential grid: two featured cards on top, three compact ones below. */
+.cert-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(6, 1fr);
+}
+.cert {
+  --mx: 50%; --my: 50%;
+  position: relative; grid-column: span 2;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
+  min-height: 240px; padding: 28px;
+  border-radius: var(--r-card); background: var(--card);
+  border: 1px solid rgba(237,237,243,.08);
+  overflow: hidden; isolation: isolate;
+  transition: transform .45s var(--ease), border-color .45s var(--ease);
+}
+.cert::before { /* spotlight that follows the cursor */
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(160,232,6,.14), transparent 60%);
+}
+.cert::after { /* lime line that sweeps across the top edge on hover */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--lime);
+  transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease);
+}
+.cert:hover { transform: translateY(-4px); border-color: rgba(160,232,6,.45); }
+.cert:hover::before { opacity: 1; }
+.cert:hover::after { transform: scaleX(1); }
+.cert--feature { grid-column: span 4; min-height: 280px; }
+.cert-research { grid-column: span 2; min-height: 280px; }
+
+/* Big outlined "AWS" filling the featured card's empty right side */
+.cert-mark {
+  position: absolute; right: 18px; bottom: -0.17em; z-index: -1; pointer-events: none;
+  font-family: var(--f-shout); font-size: clamp(96px, 9.5vw, 150px); line-height: 1; letter-spacing: -.01em;
+  color: transparent; -webkit-text-stroke: 1px rgba(160,232,6,.22);
+  transition: -webkit-text-stroke-color .5s var(--ease), transform .8s var(--ease);
+}
+.cert--feature:hover .cert-mark { -webkit-text-stroke-color: rgba(160,232,6,.45); transform: translateX(-8px); }
+.cert--feature > *:not(.cert-mark) { position: relative; }
+
+/* The three smaller credentials: compact horizontal rows (icon | issuer + title | badge) */
+.cert:not(.cert--feature):not(.cert-research) {
+  min-height: 0; padding: 20px 22px; gap: 4px 16px;
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon text" "icon link"; align-items: center;
+}
+.cert:not(.cert--feature):not(.cert-research) .cert-top { display: contents; }
+.cert:not(.cert--feature):not(.cert-research) .cert-icon {
+  grid-area: icon; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px;
+  font-size: 28px; background: rgba(237,237,243,.05); border: 1px solid rgba(237,237,243,.08); align-self: start;
+}
+.cert:not(.cert--feature):not(.cert-research) .cert-badge { position: absolute; top: 18px; right: 18px; font-size: 10px; padding: 4px 10px; }
+.cert:not(.cert--feature):not(.cert-research) > div:not(.cert-top) { grid-area: text; padding-right: 84px; }
+.cert:not(.cert--feature):not(.cert-research) .cert-issuer { margin-bottom: 6px; }
+.cert:not(.cert--feature):not(.cert-research) .cert-title { font-size: 18px; }
+.cert:not(.cert--feature):not(.cert-research) .cert-link { grid-area: link; margin-top: 8px; }
+
+.cert-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.cert-icon { font-size: 40px; color: var(--ivory); }
+.cert--feature .cert-icon { color: var(--lime); font-size: 52px; }
+.cert-badge { border: 1px solid rgba(237,237,243,.22); border-radius: var(--r-pill); padding: 5px 12px; font-size: 11px; color: var(--ash); }
+.cert--feature .cert-badge { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+
+.cert-issuer { color: var(--slate); margin-bottom: 10px; font-size: 11px; }
+.cert-title { font-family: var(--f-body); font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
+.cert--feature .cert-title { font-family: var(--f-shout); font-weight: 400; text-transform: uppercase; font-size: clamp(36px, 4.2vw, 64px); line-height: .95; letter-spacing: 0; }
+.cert-desc { color: var(--ash); margin-top: 10px; max-width: 52ch; }
+.cert--feature .cert-desc { max-width: 40ch; } /* leaves the right corner to the AWS mark */
+
+.cert-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ivory); width: max-content; }
+.cert-link:hover { color: var(--lime); }
+.cert-link[href="#"] { display: none; } /* shown once a real credential URL is filled in */
+
+@media (max-width: 960px) {
+  .cert-grid { grid-template-columns: 1fr 1fr; }
+  .cert, .cert--feature, .cert-research { grid-column: span 1; min-height: 0; }
+  .cert-research, .cert:not(.cert--feature):not(.cert-research) { grid-column: 1 / -1; }
+  .cert--feature { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .cert-grid { grid-template-columns: 1fr; }
+  .cert--feature { grid-column: auto; }
+  .cert { padding: 22px; gap: 22px; }
+  .cert-mark { display: none; } /* no free corner on a phone-width card */
+  .cert:not(.cert--feature):not(.cert-research) { padding: 18px; }
+  .cert:not(.cert--feature):not(.cert-research) .cert-icon { width: 48px; height: 48px; font-size: 24px; }
+  .cert:not(.cert--feature):not(.cert-research) .cert-title { font-size: 16px; }
+}

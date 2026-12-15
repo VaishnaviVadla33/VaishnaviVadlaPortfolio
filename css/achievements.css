@@ -1,0 +1,37 @@
+.achievements { padding: var(--section-pad) 0; overflow: hidden; }
+
+/* Giant dotted wordmark behind the heading */
+.ach-backdrop {
+  position: absolute; left: 50%; top: calc(var(--section-pad) - 30px);
+  font-size: clamp(90px, 17vw, 260px); white-space: nowrap; pointer-events: none;
+  color: transparent;
+  background: radial-gradient(circle, rgba(237,237,243,.22) 1.4px, transparent 1.8px) 0 0 / 7px 7px;
+  -webkit-background-clip: text; background-clip: text;
+  opacity: .9;
+}
+.achievements .sec-head { position: relative; margin-bottom: clamp(72px, 12vh, 140px); }
+.achievements .sec-lede { padding-bottom: 12px; }
+
+.ach-table { border-top: 1px solid rgba(237,237,243,.12); }
+.row {
+  display: grid; grid-template-columns: 4fr 3fr 1fr 2fr; align-items: center; gap: 24px;
+  padding: 26px var(--gutter);
+  border-bottom: 1px solid rgba(237,237,243,.12);
+  transition: background .35s var(--ease), color .35s var(--ease);
+}
+.r-title { font-size: clamp(17px, 1.5vw, 20px); font-weight: 500; }
+.r-org { color: var(--ash); }
+.idx { color: var(--slate); text-align: center; text-transform: none; }
+.r-year { text-align: right; font-family: var(--f-whisper); font-style: italic; font-size: 20px; color: var(--ash); }
+.row:hover { background: var(--ivory); color: var(--canvas); }
+.row:hover .r-org, .row:hover .idx, .row:hover .r-year { color: var(--canvas); }
+
+@media (max-width: 767px) {
+  .row { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 20px var(--gutter); }
+  .r-title { grid-column: 1; }
+  .idx { display: none; }
+  .ach-backdrop { opacity: .5; }
+  .r-org { grid-column: 1; }
+  .r-year { grid-column: 2; grid-row: 1 / span 2; align-self: center; max-width: 9ch; line-height: 1.1; }
+}
+.is-reduced .ach-backdrop { transform: translateX(-50%); }

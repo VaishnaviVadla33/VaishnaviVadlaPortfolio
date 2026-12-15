@@ -1,0 +1,103 @@
+.about { padding-top: 6vh; }
+
+/* ---- Statement (Altshift-style: centred caps, words appear one by one with scroll) ---- */
+.statement-wrap { /* a full screen of its own, so About only arrives after the last word lands */
+  min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; padding: 12vh var(--gutter);
+}
+.about-grid { padding-top: clamp(48px, 10vh, 120px); }
+.kicker { color: var(--ash); margin-bottom: 32px; }
+.statement {
+  font-family: var(--f-shout); text-transform: uppercase; font-weight: 400;
+  font-size: clamp(38px, 6vw, 96px); line-height: 1.04; letter-spacing: .005em;
+}
+.statement .w { display: inline-block; opacity: 0; transform: translateY(18%); will-change: opacity, transform; }
+.statement u { position: relative; text-decoration: none; display: inline-block; }
+.statement u::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: .04em; height: .045em;
+  background: var(--ivory); transform: scaleX(var(--line, 0)); transform-origin: var(--origin, left);
+}
+.statement u:nth-of-type(even) { --origin: right; }
+.statement u:last-of-type::after { background: var(--lime); }
+.is-reduced .statement .w { opacity: 1; transform: none; }
+.is-reduced .statement u { --line: 1; }
+
+/* ---- About grid (from info_page image/text reveal) ---- */
+.about-grid {
+  display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 96px); align-items: center;
+  padding-bottom: var(--section-pad);
+}
+/* Portrait in a circle: the photo's warm beige backdrop fills it, with a thin lime ring
+   offset behind it. Natural colour, no heavy crop. */
+.about-figure { position: relative; width: 100%; max-width: 440px; justify-self: center; margin: 0; padding: 0 14px 14px 0; }
+.about-figure::before { /* offset lime ring */
+  content: ""; position: absolute; inset: 14px 0 0 14px;
+  border: 1px solid rgba(160,232,6,.55); border-radius: 50%;
+}
+.about-photo { display: block; width: 100%; padding: 0; position: relative; aspect-ratio: 1; border-radius: 50%; perspective: 1400px; }
+/* The button holds still and only .about-flip moves, so the hover never flickers at the edges. */
+.about-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .95s cubic-bezier(.3, 1.25, .5, 1); }
+.about-face {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 50%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: #cbbba8; /* matches the photo's backdrop while it loads */
+}
+.about-face--back { transform: rotateY(180deg); background: var(--card); }
+.about-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.about-photo .about-face--back img { object-position: 50% 100%; }
+.about-photo.is-flipped .about-flip, .about-photo:focus-visible .about-flip { transform: translateY(-12px) rotateY(180deg); }
+.about-figure::before { transition: transform .95s var(--ease), border-color .5s; }
+.about-figure:has(.is-flipped)::before { transform: translate(-7px, -7px) scale(1.05); border-color: var(--lime); }
+@media (hover: hover) {
+  .about-photo:hover .about-flip { transform: translateY(-12px) rotateY(180deg); }
+  .about-figure:has(.about-photo:hover)::before { transform: translate(-7px, -7px) scale(1.05); border-color: var(--lime); }
+}
+.is-reduced .about-flip, .is-reduced .about-figure::before { transition: none; }
+.about-face::after { /* soft settle into the dark page, only at the very bottom */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 78%, rgba(23,23,33,.28));
+}
+.about-photo-tag {
+  position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); z-index: 1; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: var(--r-pill);
+  background: var(--canvas); color: var(--ivory); border: 1px solid rgba(237,237,243,.14);
+}
+.about-photo-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+.about-text .sec-title { font-size: clamp(44px, 6vw, 88px); margin-bottom: 28px; }
+.about-bio { font-size: clamp(17px, 1.4vw, 19px); color: var(--ash); margin-bottom: 16px; max-width: 58ch; }
+.about-bio strong { color: var(--ivory); font-weight: 500; }
+.about-bio em { color: var(--lime); font-size: 1.2em; }
+.about-facts { margin-top: 32px; border-top: 1px solid rgba(237,237,243,.14); }
+.about-facts li { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(237,237,243,.14); }
+.about-facts .mono { color: var(--slate); padding-top: 3px; }
+
+/* ---- Marquee + clock strip ---- */
+.marquee-strip {
+  display: flex; align-items: center; gap: 24px;
+  border-top: 1px solid rgba(237,237,243,.12); border-bottom: 1px solid rgba(237,237,243,.12);
+  padding: 22px var(--gutter);
+}
+.marquee {
+  flex: 1; overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track { display: flex; width: max-content; gap: 0; animation: marquee 38s linear infinite; font-size: 14px; color: var(--ash); }
+.marquee-track span::after { content: "·"; margin: 0 18px; color: var(--lime); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.clock { white-space: nowrap; color: var(--ivory); }
+.clock-time { margin-left: 14px; color: var(--lime); }
+
+@media (max-width: 1024px) and (orientation: portrait) {
+  .statement-wrap { min-height: 68vh; min-height: 68svh; padding: 9vh var(--gutter) 4vh; }
+  .about-grid { padding-top: 32px; }
+}
+@media (max-width: 767px) {
+  .statement { font-size: clamp(34px, 10vw, 60px); }
+  .about-grid { grid-template-columns: 1fr; }
+  .about-figure { max-width: 320px; margin-bottom: 20px; }
+  .about-facts li { grid-template-columns: 90px 1fr; }
+  .marquee-strip { flex-direction: column; align-items: stretch; gap: 12px; }
+  .clock { text-align: right; }
+}

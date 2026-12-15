@@ -1,0 +1,60 @@
+.skills { padding: var(--section-pad) 0; }
+
+/* Toolkit: a typographic index. Four groups, skills set as words; one shared display shows
+   the picked skill's icon and where it was used. */
+.tk-readout {
+  position: sticky; top: 84px; z-index: 2;
+  display: flex; align-items: center; gap: 20px; min-height: 96px;
+  padding: 18px 22px; margin-bottom: 18px;
+  border-radius: var(--r-card); border: 1px solid rgba(237,237,243,.1);
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px),
+    #12121a;
+  box-shadow: 0 20px 40px -24px rgba(0,0,0,.8);
+}
+.tk-icon {
+  flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 14px;
+  font-size: 32px; color: var(--ivory); background: rgba(237,237,243,.05); border: 1px solid rgba(237,237,243,.08);
+}
+.tk-icon .ph { color: var(--lime); }
+.tk-text { min-width: 0; }
+.tk-kicker { color: var(--slate); font-size: 11px; }
+.tk-line { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.tk-name { font-family: var(--f-shout); font-weight: 400; text-transform: uppercase; font-size: clamp(24px, 2.4vw, 32px); line-height: 1; color: var(--lime); }
+.tk-used { font-family: var(--f-whisper); font-style: italic; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.15; color: var(--ivory); }
+
+.tk-list { list-style: none; }
+.tk-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* screen readers only */
+.tk-row {
+  --rule: 1;
+  position: relative; display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline;
+  padding: 26px 0;
+}
+.tk-row::before, .tk-row:last-child::after { /* hairlines between groups; drawn in on scroll */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: rgba(237,237,243,.12); transform: scaleX(var(--rule)); transform-origin: left;
+}
+.tk-row:last-child::after { top: auto; bottom: 0; }
+.tk-cat { display: flex; gap: 14px; color: var(--ash); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; transition: color .3s var(--ease); }
+.tk-cat span { color: var(--slate); }
+.tk-row:hover .tk-cat, .tk-row:focus-within .tk-cat { color: var(--ivory); }
+.tk-row:hover .tk-cat span, .tk-row:focus-within .tk-cat span { color: var(--lime); }
+
+.tk-words { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 6px; }
+.tk-words li { display: inline-flex; align-items: baseline; }
+.tk-words li:not(:last-child)::after { content: "/"; margin: 0 .32em; color: rgba(237,237,243,.18); font-family: var(--f-shout); font-size: clamp(26px, 3vw, 44px); line-height: 1; }
+.tk {
+  font-family: var(--f-shout); text-transform: uppercase; font-size: clamp(26px, 3vw, 44px); line-height: 1;
+  color: var(--bone); padding: 2px 0;
+  transition: color .3s var(--ease), opacity .3s var(--ease);
+}
+.tk-list.is-pointing .tk:not(.is-active) { opacity: .3; }
+.tk.is-active { color: var(--lime); }
+.tk:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 4px; }
+
+@media (max-width: 767px) {
+  .tk-readout { top: 70px; gap: 14px; min-height: 84px; padding: 14px 16px; }
+  .tk-icon { width: 46px; height: 46px; font-size: 26px; border-radius: 12px; }
+  .tk-row { grid-template-columns: 1fr; gap: 12px; padding: 22px 0; }
+  .tk, .tk-words li:not(:last-child)::after { font-size: 30px; }
+}

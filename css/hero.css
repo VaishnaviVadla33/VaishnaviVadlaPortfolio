@@ -1,0 +1,162 @@
+.hero { height: 100vh; height: 100svh; overflow: hidden; color: #fff; }
+.hero-media { position: absolute; inset: 0; overflow: hidden; background: var(--canvas); }
+/* .hero-zoom holds the photo, its dark twin and the lamp hotspot, so the scroll zoom moves them together. */
+.hero-zoom { position: absolute; inset: 0; transform-origin: 49% 56%; /* centre of the laptop screen */ will-change: transform; }
+.hero-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* "Lights off": the blue-hour grade of the same photo, laid on top.
+   A flashlight hole follows the cursor and shows the colour photo underneath. */
+.hero-dark {
+  --fx: 0px; --fy: 0px; --r: 0px;
+  position: absolute; inset: 0; pointer-events: none;
+  background: url("../assets/hero.webp") center / cover no-repeat;
+  filter: saturate(.2) brightness(.3) contrast(1.15);
+  opacity: 0; transition: opacity .9s var(--ease);
+  -webkit-mask-image: radial-gradient(circle var(--r) at var(--fx) var(--fy), transparent 0%, transparent 35%, #000 100%);
+          mask-image: radial-gradient(circle var(--r) at var(--fx) var(--fy), transparent 0%, transparent 35%, #000 100%);
+}
+.hero-dark::after { /* cool blue-hour tint */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(30,40,70,.85), rgba(23,23,33,.9));
+  mix-blend-mode: multiply;
+}
+.hero.lights-off .hero-dark { opacity: 1; }
+
+/* Clickable lamp: positioned over the lamp shade by hero.js */
+.lamp-hit {
+  position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%;
+  cursor: pointer; z-index: 2;
+}
+.lamp-hit::before { /* soft pulse so visitors notice it */
+  content: ""; position: absolute; inset: 40px; border-radius: 50%;
+  border: 1px solid rgba(160,232,6,.7); animation: lampPing 2.6s ease-out infinite;
+}
+@keyframes lampPing { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+.lamp-tip {
+  position: absolute; left: 50%; top: calc(100% - 10px); transform: translate(-50%, 6px);
+  white-space: nowrap; padding: 6px 12px; border-radius: var(--r-pill);
+  background: rgba(23,23,33,.8); color: var(--ivory); font-size: 11px;
+  opacity: 0; transition: opacity .3s, transform .3s var(--ease); pointer-events: none;
+}
+.lamp-hit:hover .lamp-tip, .lamp-hit:focus-visible .lamp-tip { opacity: 1; transform: translate(-50%, 0); }
+.hero.lights-off .lamp-hit::before { border-color: rgba(237,237,243,.5); }
+
+.hero-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(23,23,33,.5) 0%, rgba(23,23,33,0) 25%, rgba(23,23,33,0) 50%, rgba(23,23,33,.88) 100%);
+}
+.hero-content {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(28px, 6vh, 64px); /* hero.js switches this to a table-aligned top */
+  will-change: transform, opacity; pointer-events: none;
+}
+.hero-kicker { color: var(--ash); margin-bottom: 14px; }
+
+/* Full name in one face (Gloock, high-contrast editorial serif), sized and placed so it stands on the desk (see hero.js). */
+.hero-name {
+  font-family: var(--f-name); font-weight: 400;
+  font-size: clamp(46px, 7.4vw, 138px); line-height: 1; letter-spacing: -.02em;
+  white-space: nowrap; pointer-events: auto;
+}
+.hero-name .ch { display: inline-block; }
+.hero-name.is-ready .ch { transition: transform .45s var(--ease), color .35s; } /* only after the intro, so CSS never fights GSAP */
+.hero-name.is-ready .ch:hover { transform: translateY(-8%) rotate(-3deg); color: var(--lime); }
+.hero-name .sp { display: inline-block; width: .26em; }
+.baseline-probe { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.hero-sub { font-size: clamp(13px, 1.05vw, 16px); letter-spacing: .14em; text-transform: uppercase; color: var(--ivory); margin-top: 26px; }
+.hero-sub .amp { color: var(--lime); }
+.hero-sub::before { content: ""; display: inline-block; width: 40px; height: 1px; background: var(--lime); vertical-align: middle; margin-right: 14px; }
+
+.hero-corner {
+  position: absolute; right: var(--gutter); bottom: clamp(28px, 6vh, 64px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 14px;
+}
+.light-toggle {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-pill);
+  border: 1px solid rgba(237,237,243,.35); color: var(--ivory); background: rgba(23,23,33,.35); backdrop-filter: blur(6px);
+  transition: background .3s, color .3s, border-color .3s;
+}
+.light-toggle:hover { border-color: var(--lime); }
+.hero.lights-off .light-toggle { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+/* Scroll cue: bottom centre, a line with a lime drop running down it */
+.hero-scroll {
+  position: absolute; left: 0; right: 0; bottom: 0; width: max-content; margin: 0 auto; padding: 8px 14px 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ivory);
+}
+.hero-scroll:hover { color: var(--lime); }
+.hero-scroll-line { position: relative; width: 2px; height: 44px; overflow: hidden; background: rgba(237,237,243,.25); }
+.hero-scroll-line::after { content: ""; position: absolute; inset: 0; background: var(--lime); animation: scrollDrop 1.8s var(--ease) infinite; }
+@keyframes scrollDrop { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
+.is-reduced .hero-scroll-line::after { animation: none; }
+
+/* Mist: canvas-coloured fog that rises over the photo while the hero is pinned. */
+.hero-mist {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 250%;
+  background: linear-gradient(180deg, rgba(23,23,33,0) 0%, rgba(23,23,33,.75) 15%, var(--canvas) 30%, var(--canvas) 100%);
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+/* ---------- Lights-off "techie" layer ---------- */
+.hero-grid { /* faint lime blueprint grid, only in the dark */
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s var(--ease);
+  background:
+    linear-gradient(rgba(160,232,6,.07) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(160,232,6,.07) 1px, transparent 1px) 0 0 / 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 75%);
+          mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 75%);
+}
+.laptop-term { /* terminal that boots on the laptop screen (placed by hero.js) */
+  position: absolute; overflow: hidden; pointer-events: none;
+  background: rgba(6, 10, 8, .96); border-radius: 4px;
+  box-shadow: 0 0 60px rgba(160,232,6,.18), inset 0 0 0 1px rgba(160,232,6,.25);
+  color: var(--lime); text-transform: none; letter-spacing: 0;
+  opacity: 0; transition: opacity .6s var(--ease);
+}
+.term-bar { display: flex; align-items: center; gap: .5em; padding: .5em .8em; border-bottom: 1px solid rgba(160,232,6,.18); color: rgba(237,237,243,.5); font-size: .8em; }
+.term-bar i { width: .7em; height: .7em; border-radius: 50%; background: rgba(237,237,243,.25); }
+.term-bar span { margin-left: .4em; }
+.term-body { margin: 0; padding: .7em .9em; font: inherit; white-space: pre-wrap; line-height: 1.55; }
+.term-body .dim { color: rgba(237,237,243,.55); }
+.term-body .cursor { display: inline-block; width: .55em; height: 1.05em; background: var(--lime); vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.laptop-term::after { /* scanlines */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+}
+.hud { /* crosshair that rides on the flashlight */
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+  opacity: 0; transition: opacity .5s var(--ease);
+}
+.hud-ring { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border: 1px dashed rgba(160,232,6,.55); border-radius: 50%; animation: spin 14s linear infinite; }
+.hud::before, .hud::after { content: ""; position: absolute; background: rgba(160,232,6,.6); }
+.hud::before { left: -120px; width: 240px; height: 1px; top: 0; -webkit-mask: linear-gradient(90deg, #000 0 30%, transparent 30% 70%, #000 70%); mask: linear-gradient(90deg, #000 0 30%, transparent 30% 70%, #000 70%); }
+.hud::after { top: -120px; height: 240px; width: 1px; left: 0; -webkit-mask: linear-gradient(#000 0 30%, transparent 30% 70%, #000 70%); mask: linear-gradient(#000 0 30%, transparent 30% 70%, #000 70%); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hud-label { position: absolute; white-space: nowrap; font-size: 10px; color: var(--lime); }
+.hud-label b { font-weight: 400; }
+.hud-tl { left: -96px; top: -112px; }
+.hud-br { left: 70px; top: 80px; }
+.laptop-term.is-floating { border-radius: 10px; padding-bottom: .4em; transform: translateY(12px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.hero.lights-off .laptop-term.is-floating { transform: none; }
+.hero.lights-off .hero-grid, .hero.lights-off .laptop-term, .hero.lights-off .hud { opacity: 1; }
+.hero.lights-off .hero-name { color: var(--ivory); }
+
+@media (hover: none) { .hud { display: none; } }
+
+@media (max-width: 767px) {
+  .hero-name { font-size: clamp(40px, 12vw, 72px); white-space: normal; }
+  .lamp-hit { display: none; }
+  .hero-content { bottom: 104px; } /* leaves room for the scroll cue */
+  .hero-scroll-line { height: 32px; }
+  .hero-corner { bottom: auto; top: 92px; }
+}
+
+/* Tablet portrait: the photo is cropped tight, so the name can be larger. */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+  .hero-name { font-size: 10vw; }
+}
+/* Narrower screens: the subtitle reaches the middle, so the cue moves to the right corner. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .hero-scroll { margin: 0 calc(var(--gutter) - 14px) 0 auto; }
+  .hero-corner { bottom: 100px; }
+}

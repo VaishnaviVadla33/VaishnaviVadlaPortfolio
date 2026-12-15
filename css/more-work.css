@@ -1,0 +1,241 @@
+/* ============ More work: departure board (section) + metro line map (overlay) ============ */
+.more, .metro { --l1: var(--lime); --l2: #b69cff; --l3: #ff8a5c; }
+.more { padding: 0 0 var(--section-pad); }
+
+/* ---------- Departure board ---------- */
+.board {
+  border-radius: var(--r-card);
+  border: 1px solid rgba(237,237,243,.1);
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px),
+    #12121a;
+  padding: clamp(18px, 2.4vw, 32px);
+  box-shadow: inset 0 1px 0 rgba(237,237,243,.06), 0 30px 60px -30px rgba(0,0,0,.6);
+}
+.board-head { display: flex; justify-content: space-between; align-items: center; color: var(--ash); padding-bottom: 16px; border-bottom: 1px solid rgba(237,237,243,.1); }
+.board-title { display: inline-flex; align-items: center; gap: 10px; color: var(--ivory); }
+.board-led { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); animation: board-blink 1.6s steps(2) infinite; }
+@keyframes board-blink { 50% { opacity: .25; } }
+.board-page { color: var(--slate); }
+
+.board-cols, .board-row {
+  display: grid; grid-template-columns: 64px 1fr 110px 28px; align-items: center; gap: 16px;
+}
+.board-cols { padding: 14px 12px 6px; color: var(--slate); font-size: 10px; }
+.board-rows { list-style: none; perspective: 600px; }
+.board-rows li { border-bottom: 1px dashed rgba(237,237,243,.12); }
+.board-row {
+  width: 100%; text-align: left; padding: 14px 12px; border-radius: 8px;
+  transform-origin: 50% 50%; backface-visibility: hidden;
+  transition: background .3s var(--ease);
+}
+.board-row:hover, .board-row:focus-visible { background: rgba(237,237,243,.05); }
+.board-chip {
+  display: inline-grid; place-items: center; width: 44px; height: 30px; border-radius: 6px;
+  background: var(--c); color: var(--ink); font-family: var(--f-mono); font-weight: 500; font-size: 13px;
+}
+.board-dest { font-family: var(--f-shout); text-transform: uppercase; font-size: clamp(22px, 2.6vw, 34px); line-height: 1; letter-spacing: .01em; color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board-plat { color: var(--ash); }
+.board-row i { color: var(--slate); font-size: 18px; transition: transform .3s var(--ease), color .3s var(--ease); }
+.board-row:hover i, .board-row:focus-visible i { color: var(--lime); transform: translate(2px, -2px); }
+
+.board-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 22px; }
+.board-lines { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; color: var(--ash); font-size: 11px; }
+.board-lines li { display: inline-flex; align-items: center; gap: 8px; }
+.board-lines b { display: inline-grid; place-items: center; width: 26px; height: 18px; border-radius: 4px; background: var(--c); color: var(--ink); font-weight: 500; font-size: 10px; }
+
+/* ---------- Overlay shell ---------- */
+.metro {
+  position: fixed; inset: 0; z-index: 65;
+  visibility: hidden; pointer-events: none;
+  color: var(--ivory);
+}
+.metro.is-open { visibility: visible; pointer-events: auto; }
+.metro-inner {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 22px var(--gutter) 40px;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(237,237,243,.07) 1px, transparent 1.5px) 0 0 / 28px 28px,
+    var(--canvas);
+}
+.metro-door {
+  position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 3;
+  background:
+    linear-gradient(90deg, rgba(237,237,243,.03), transparent 40%),
+    var(--raised);
+  display: flex; align-items: flex-end; padding: 0 28px 7vh;
+  visibility: hidden;
+}
+.metro-door--l { left: 0; border-right: 3px solid var(--lime); justify-content: flex-end; }
+.metro-door--r { right: 0; border-left: 3px solid var(--lime); }
+.metro-door::before { /* door window */
+  content: ""; position: absolute; top: 16%; height: 34%; width: 46%;
+  border-radius: 18px; border: 1px solid rgba(237,237,243,.14);
+  background: linear-gradient(160deg, rgba(237,237,243,.07), rgba(0,0,0,.25));
+}
+.metro-door--l::before { right: 14%; }
+.metro-door--r::before { left: 14%; }
+.metro-door span { color: var(--lime); font-size: 12px; }
+
+.metro-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.metro-kicker { color: var(--ash); }
+.metro-top .sec-title { font-size: clamp(44px, 6vw, 88px); margin-top: 6px; }
+.metro-close { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid rgba(237,237,243,.25); border-radius: var(--r-pill); font-size: 12px; transition: background .3s var(--ease), color .3s var(--ease); }
+.metro-close:hover { background: var(--ivory); color: var(--canvas); }
+
+.metro-legend { display: flex; flex-wrap: wrap; gap: 10px 24px; list-style: none; color: var(--ash); font-size: 11px; margin: 22px 0 clamp(20px, 4vh, 44px); }
+.metro-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.metro-legend i { width: 26px; height: 6px; border-radius: 3px; background: var(--c); }
+.metro-hint { color: var(--slate); margin-top: 18px; font-size: 11px; }
+
+/* ---------- The map (wide screens: one grid, three tracks) ---------- */
+.metro-map {
+  --row: 150px; --dot: 22px; --dot-y: 48px;
+  display: grid;
+  grid-template-columns: 180px repeat(6, minmax(104px, 1fr));
+  grid-template-rows: repeat(3, var(--row));
+  max-width: 1320px;
+}
+.line { display: contents; list-style: none; }
+.line[data-line="1"] > li { grid-row: 1; }
+.line[data-line="2"] > li { grid-row: 2; }
+.line[data-line="3"] > li { grid-row: 3; }
+
+.line-name { grid-column: 1; display: flex; align-items: center; gap: 12px; align-self: start; margin-top: calc(var(--dot-y) - 18px); }
+.roundel { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: var(--ink); font-family: var(--f-mono); font-weight: 500; font-size: 13px; flex: none; }
+.line-name b { display: block; font-weight: 500; font-size: 15px; line-height: 1.2; }
+.line-name small { color: var(--slate); font-size: 10px; }
+
+.line-bar {
+  grid-column: var(--from) / span var(--span);
+  align-self: start; height: 8px; margin-top: calc(var(--dot-y) - 4px);
+  margin-inline: calc(100% / (var(--span) * 2));
+  border-radius: 4px; background: var(--c);
+  transform-origin: left center;
+}
+
+.st { grid-column: var(--gc); position: relative; z-index: 1; display: flex; justify-content: center; }
+.st-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: calc(var(--dot-y) - var(--dot) / 2) 6px 8px; max-width: 150px;
+}
+.st-dot {
+  width: var(--dot); height: var(--dot); border-radius: 50%; margin-bottom: 8px;
+  background: var(--bone); box-shadow: inset 0 0 0 5px var(--c);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.st-name { font-weight: 500; font-size: 14px; line-height: 1.2; color: var(--ivory); transition: color .3s var(--ease); }
+.st-meta { color: var(--slate); font-size: 10px; }
+.st-btn:hover .st-dot, .st-btn:focus-visible .st-dot { transform: scale(1.25); }
+.st-btn:hover .st-name, .st-btn:focus-visible .st-name { color: var(--c); }
+.st-btn.is-current .st-dot { box-shadow: inset 0 0 0 5px var(--c), 0 0 0 6px rgba(237,237,243,.12), 0 0 24px var(--c); }
+.st-btn.is-current .st-name { color: var(--c); }
+
+/* The train: rides to the open ticket's stop (positioned by js/more-work.js). */
+.metro-map { position: relative; }
+.metro-train {
+  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
+  width: 38px; height: 18px; margin: -9px 0 0 -19px; padding: 0 5px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 9px; background: var(--ivory);
+  box-shadow: 0 0 0 3px var(--canvas), 0 0 0 4px var(--c, var(--lime)), 0 0 22px var(--c, var(--lime));
+  opacity: 0; visibility: hidden;
+}
+.metro-train i { width: 6px; height: 7px; border-radius: 2px; background: var(--ink); }
+.metro-train i:first-child { border-radius: 4px 2px 2px 4px; }
+.metro-train i:last-child { border-radius: 2px 4px 4px 2px; }
+
+/* A named section of a line (e.g. Dashboards on L2): a bracket over its stops. */
+.zone {
+  grid-column: var(--gc) / span var(--span); align-self: start; position: relative; z-index: 0;
+  margin: 6px calc(100% / (var(--span) * 2) - 30px) 0; height: 26px;
+  border: 1px solid var(--c); border-bottom: 0; border-radius: 8px 8px 0 0;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.zone span {
+  transform: translateY(-50%); height: max-content; padding: 0 10px;
+  background: var(--canvas); color: var(--c); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+}
+
+/* ---------- Ticket ---------- */
+.ticket {
+  position: absolute; z-index: 2; top: 18px; right: 18px; bottom: 18px;
+  width: min(400px, calc(100% - 36px));
+  display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+  border-radius: 14px; background: var(--bone); color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.7);
+  transform: translateX(calc(100% + 40px)); visibility: hidden;
+  transition: transform .55s var(--ease), visibility 0s .55s;
+}
+.ticket.is-open { transform: none; visibility: visible; transition: transform .55s var(--ease); }
+.ticket:focus { outline: none; }
+.ticket-close { position: absolute; top: 12px; right: 12px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: rgba(17,17,17,.12); }
+.ticket-close:hover { background: var(--ink); color: var(--bone); }
+.ticket-strip { display: flex; justify-content: space-between; gap: 12px; padding: 16px 58px 16px 22px; background: var(--c, var(--lime)); color: var(--ink); font-size: 11px; font-weight: 500; }
+.ticket-body { padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 6px; }
+.ticket-from { color: #4b4b52; font-size: 11px; }
+.ticket-title { font-size: clamp(34px, 3.4vw, 46px); margin-top: 4px; }
+.ticket-sub { font-size: 21px; margin-bottom: 8px; }
+.ticket-label { color: #4b4b52; font-size: 10px; margin-top: 10px; }
+.ticket-problem, .ticket-what { font-size: 15px; line-height: 1.55; color: #1f1f24; }
+.ticket-tags { margin-top: 14px; }
+.ticket .tags span { border-color: rgba(17,17,17,.28); color: var(--ink); }
+.ticket-stub {
+  margin-top: auto; position: relative; padding: 20px 22px 18px;
+  border-top: 2px dashed rgba(17,17,17,.28);
+}
+.ticket-stub::before, .ticket-stub::after { /* punched notches on the tear line */
+  content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--canvas);
+}
+.ticket-stub::before { left: -11px; }
+.ticket-stub::after { right: -11px; }
+.ticket-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.ticket-links a, .ticket-ask {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: var(--r-pill);
+  background: var(--ink); color: var(--bone); font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  transition: transform .3s var(--ease);
+}
+.ticket-links a:hover, .ticket-ask:hover { transform: translateY(-2px); }
+.ticket-links .is-ghost { background: none; color: var(--ink); border: 1px solid var(--ink); }
+.ticket-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; }
+.ticket-nav button { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); padding: 6px 0; }
+.ticket-nav button:hover { text-decoration: underline; }
+.ticket-barcode {
+  flex: 1; max-width: 120px; height: 26px; opacity: .8;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px);
+}
+
+/* Wide screens: the map makes room for the ticket instead of hiding under it. */
+@media (min-width: 1280px) {
+  .metro-inner { transition: padding-right .55s var(--ease); }
+  .metro.has-ticket .metro-inner { padding-right: 440px; }
+}
+
+/* ---------- Narrow screens: each line runs down the page ---------- */
+@media (max-width: 899px) {
+  .board-cols, .board-row { grid-template-columns: 48px 1fr 22px; gap: 12px; }
+  .board-cols span:nth-child(3), .board-plat { display: none; }
+  .board-chip { width: 40px; height: 26px; font-size: 12px; }
+  .board-dest { font-size: 21px; white-space: normal; line-height: 1.05; }
+  .board-cta { width: 100%; justify-content: center; }
+
+  .metro-map { display: block; }
+  .line { display: block; position: relative; margin-bottom: 30px; }
+  .line > li { grid-row: auto; }
+  .line-name { margin: 0 0 6px; }
+  .line-bar { position: absolute; left: 15px; top: 52px; bottom: 26px; width: 6px; height: auto; margin: 0; align-self: auto; transform-origin: center top; }
+  .st { justify-content: flex-start; }
+  .st-btn {
+    display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; row-gap: 2px; align-items: center;
+    text-align: left; padding: 10px 0; max-width: none; width: 100%;
+  }
+  .st-dot { grid-row: 1 / span 3; justify-self: center; margin: 0; }
+  .st-name { font-size: 17px; }
+  .zone { display: block; height: auto; margin: 8px 0 2px 48px; border: 0; border-top: 1px dashed var(--c); border-radius: 0; }
+  .zone span { display: inline-block; transform: none; padding: 6px 0 0; background: none; }
+
+  .ticket { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 86%; border-radius: 18px 18px 0 0; transform: translateY(105%); }
+}
+
+/* Reduced motion: no doors, no board flipping (handled in JS); keep everything readable. */
+.is-reduced .metro-door { display: none; }

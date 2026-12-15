@@ -1,0 +1,44 @@
+.experience { padding: var(--section-pad) 0; }
+
+/* Editorial timeline: one row per internship, a lime rail fills as you scroll. */
+.xp-timeline { position: relative; }
+.xp-rail { position: absolute; left: calc(var(--gutter) + 5px); top: 0; bottom: 0; width: 1px; background: rgba(237,237,243,.14); }
+.xp-rail-fill { position: absolute; inset: 0; background: var(--lime); transform-origin: top; transform: scaleY(0); }
+
+.xp-row {
+  position: relative;
+  display: grid; grid-template-columns: 220px 1fr 200px; gap: clamp(24px, 4vw, 56px);
+  padding: 48px 0 56px 40px;
+  border-top: 1px solid rgba(237,237,243,.12);
+}
+.xp-row:last-child { border-bottom: 1px solid rgba(237,237,243,.12); }
+
+.xp-when { position: relative; color: var(--ash); }
+.xp-when .mono { line-height: 1.8; }
+.xp-type { color: var(--slate); }
+.xp-dot {
+  position: absolute; left: -40px; top: 4px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--canvas); border: 1px solid #70707d;
+  transition: background .4s, border-color .4s, box-shadow .4s;
+}
+.xp-row.is-active .xp-dot { background: var(--lime); border-color: var(--lime); box-shadow: 0 0 0 6px rgba(160,232,6,.15); }
+
+.xp-company { font-family: var(--f-body); font-weight: 700; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; letter-spacing: -.01em; }
+.xp-role { font-size: 22px; color: var(--lime); margin: 4px 0 20px; }
+.xp-points { display: grid; gap: 12px; color: var(--ash); max-width: 64ch; }
+.xp-points li { position: relative; padding-left: 22px; }
+.xp-points li::before { content: "↳"; position: absolute; left: 0; color: var(--slate); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.tags span { border: 1px solid rgba(237,237,243,.22); border-radius: var(--r-pill); padding: 5px 12px; font-size: 11px; color: var(--ash); }
+
+.xp-metrics { display: grid; gap: 22px; align-content: start; }
+.xp-metrics > div { display: grid; gap: 2px; padding-left: 16px; border-left: 1px solid rgba(237,237,243,.14); }
+.xp-num { font-size: 44px; color: var(--ivory); line-height: 1; }
+.xp-metrics > div:first-child .xp-num { color: var(--lime); }
+.xp-metrics .mono { color: var(--slate); font-size: 11px; }
+
+@media (max-width: 960px) {
+  .xp-row { grid-template-columns: 1fr; gap: 16px; }
+  .xp-metrics { grid-template-columns: repeat(2, 1fr); }
+}

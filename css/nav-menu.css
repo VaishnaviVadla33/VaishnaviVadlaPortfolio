@@ -1,0 +1,117 @@
+/* ============ Top nav ============ */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px var(--gutter);
+  color: var(--ivory);
+  transition: background .4s var(--ease), color .4s var(--ease), backdrop-filter .4s;
+}
+.nav--solid { background: rgba(23, 23, 33, .7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.nav--light { color: var(--ink); background: rgba(228, 226, 218, .75); }
+.nav-logo { font-family: var(--f-shout); font-size: 26px; letter-spacing: .02em; }
+.nav-logo span { color: var(--lime); }
+.nav-right { display: flex; align-items: center; gap: 20px; }
+/* Where am I: current section name, centred (wide screens only). */
+.nav-section { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -30%); opacity: 0; transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; }
+.nav-section.is-shown { opacity: .75; transform: translate(-50%, -50%); }
+.nav-status { display: inline-flex; align-items: center; gap: 8px; opacity: .8; }
+.nav-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 0 rgba(160, 232, 6, .6); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(160, 232, 6, 0); } 100% { box-shadow: 0 0 0 0 rgba(160, 232, 6, 0); } }
+.menu-open-btn { backdrop-filter: blur(6px); }
+.nav--light .menu-open-btn:hover { background: var(--ink); color: var(--bone); }
+
+/* ============ Menu overlay (lime wipe, from original site) ============ */
+.menu-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  padding: 18px var(--gutter) 28px;
+  background: var(--lime);
+  color: var(--ink);
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  pointer-events: none;
+  overflow-y: auto;
+}
+.menu-overlay.is-open { pointer-events: auto; }
+.menu-overlay a { color: var(--ink); }
+.menu-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+.menu-logo { font-family: var(--f-shout); font-size: 26px; }
+.menu-close-btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+
+.menu-cols { display: flex; flex: 1; gap: 40px; }
+.menu-cols > .col { flex: 1; }
+/* Preview card: fills the left half; menu.js swaps its text for the section being pointed at */
+.col-peek { display: flex; }
+.peek {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+  padding: clamp(24px, 2.6vw, 44px); border-radius: 16px; background: var(--ink); color: var(--ivory);
+}
+.peek-kicker { color: var(--lime); }
+.peek-big { font-size: clamp(56px, 8vw, 150px); line-height: 1; color: var(--lime); }
+.peek-text { font-family: var(--f-whisper); font-style: italic; font-size: clamp(22px, 2vw, 34px); line-height: 1.25; max-width: 24em; min-height: 2.5em; margin-top: .6em; }
+.peek-hint { color: var(--slate); }
+@media (hover: none) { .peek-hint { visibility: hidden; } }
+
+.menu-links { display: flex; flex-direction: column; }
+.menu-link { position: relative; width: max-content; overflow: hidden; }
+.menu-link a {
+  display: inline-block;
+  font-family: var(--f-shout); text-transform: uppercase;
+  font-size: clamp(34px, 6.8vh, 92px); line-height: 1.08;
+}
+.menu-link::after {
+  content: ""; position: absolute; left: 0; bottom: 4px; height: 3px; width: 100%;
+  background: var(--ink); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease);
+}
+.menu-link:hover::after { transform: scaleX(1); transform-origin: left; }
+
+.btn {
+  position: relative; margin: 1.6em 0 0; padding: 1.1em 2.4em;
+  border: 1px solid var(--ink); border-radius: var(--r-pill); overflow: hidden; z-index: 0;
+  font-family: var(--f-mono); text-transform: uppercase; font-size: 13px; letter-spacing: .08em;
+}
+.btn::before {
+  content: ""; position: absolute; inset: 0; background: var(--ink); z-index: -1;
+  transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease);
+}
+.btn:hover { color: var(--lime); }
+.btn:hover::before { transform: scaleX(1); }
+
+.menu-footer { display: flex; flex-direction: column; margin-top: 1.5em; }
+.menu-divider { width: 0%; height: 1px; background: var(--ink); margin: 0 0 1em; }
+.menu-footer-copy { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.slogan { font-family: var(--f-whisper); font-style: italic; font-size: 20px; }
+.socials { display: flex; gap: 1.4em; align-items: center; }
+.socials a:hover { text-decoration: underline; }
+
+/* ============ About-me popup ============ */
+.popup {
+  position: fixed; inset: 0; z-index: 70;
+  display: grid; place-items: center; padding: 20px;
+  background: rgba(10, 10, 16, .6); backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s;
+}
+.popup.is-open { opacity: 1; visibility: visible; transition: opacity .35s var(--ease); } /* visible at once, so focus can move in */
+.popup-card {
+  position: relative; display: grid; grid-template-columns: 240px 1fr; gap: 32px;
+  width: min(760px, 100%); padding: 32px; border-radius: var(--r-card);
+  background: var(--card); color: var(--ivory);
+  transform: translateY(24px) scale(.98); transition: transform .45s var(--ease);
+}
+.popup.is-open .popup-card { transform: none; }
+.popup-img { width: 100%; height: 100%; max-height: 320px; object-fit: cover; object-position: top; border-radius: 8px; }
+.popup-body { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.popup-body .mono { color: var(--ash); }
+.popup-body h3 { font-size: 44px; }
+.popup-role { font-size: 22px; color: var(--lime); }
+.popup-bio { color: var(--ash); margin-bottom: 10px; }
+.popup-close { position: absolute; top: 14px; right: 14px; font-size: 20px; color: var(--ash); }
+.popup-close:hover { color: var(--ivory); }
+
+@media (max-width: 900px) {
+  .nav-status, .nav-section { display: none; }
+  .menu-cols { flex-direction: column; gap: 16px; }
+  .col-peek { display: none; }
+  .menu-link a { font-size: clamp(30px, 6.5vh, 48px); }
+  .popup-card { grid-template-columns: 1fr; }
+  .popup-img { max-height: 200px; }
+}
