@@ -101,6 +101,8 @@ PF.ready(() => {
         if (holding) return; // no ink until the last word is in
         limePath.setAttribute('d', PF.inkPath(lime));
         darkPath.setAttribute('d', PF.inkPath(dark));
+        // fully covered: hide it, or a hair of lime shows along the bottom edge at some browser zooms
+        limePath.style.visibility = ink.progress() > 0.995 ? 'hidden' : '';
         swoosh(ink.progress());
       },
     });
